@@ -17,6 +17,8 @@ instance): you open its admin, try the change for real, and decide there.
 composer require acencyril/rehearsal-bundle
 ```
 
+PHP 8.1+, Symfony 6.4, 7 or 8.
+
 ---
 
 ## How it works
@@ -155,8 +157,11 @@ run.
 
 ## Installation
 
-With Symfony Flex the recipe registers the bundle and writes
-`config/packages/rehearsal.yaml` and `config/routes/rehearsal.yaml`. Without Flex:
+With Symfony Flex the recipe ([symfony/recipes-contrib](https://github.com/symfony/recipes-contrib/tree/main/acencyril/rehearsal-bundle))
+registers the bundle and writes `config/packages/rehearsal.yaml` and
+`config/routes/rehearsal.yaml`; Flex applies contrib recipes only when the project allows
+them (`composer config extra.symfony.allow-contrib true`). Without it, copy
+[`recipe/config/`](recipe/config) into your `config/`, or:
 
 ```php
 // config/bundles.php
