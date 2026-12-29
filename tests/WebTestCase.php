@@ -8,6 +8,7 @@ use Acencyril\RehearsalBundle\Tests\Fixtures\TestKernel;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase as BaseWebTestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Mime\RawMessage;
 
 abstract class WebTestCase extends BaseWebTestCase
 {
@@ -44,6 +45,16 @@ abstract class WebTestCase extends BaseWebTestCase
         $client->loginUser(self::getContainer()->get('security.user.provider.concrete.memory')->loadUserByIdentifier($user));
 
         return $client;
+    }
+
+    /**
+     * The emails of the last request only: from Symfony 8.2, getMailerMessages() also has those of the requests before.
+     *
+     * @return list<RawMessage>
+     */
+    protected static function mails(): array
+    {
+        return self::getContainer()->get('mailer.message_logger_listener')->getEvents()->getMessages();
     }
 
     /** @return array<string, mixed> */

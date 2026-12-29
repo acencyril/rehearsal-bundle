@@ -229,19 +229,19 @@ final class AdminTest extends WebTestCase
     {
         $client = self::admin(['mailer' => ['enabled' => true, 'from' => 'site@example.test', 'to' => ['owner@example.test'], 'locale' => 'fr']]);
         $client->request('GET', '/en/admin/rehearsal');
-        self::assertEmailCount(1);
-        $mail = self::getMailerMessage();
+        self::assertCount(1, self::mails());
+        $mail = self::mails()[0];
         self::assertEmailHeaderSame($mail, 'To', 'owner@example.test');
         self::assertEmailHeaderSame($mail, 'Subject', '[Rehearsal] 3 changement(s) à essayer');
         self::assertEmailHtmlBodyContains($mail, 'http://localhost/fr/admin/rehearsal');
         self::assertEmailTextBodyContains($mail, 'Shorter contact form');
 
         $crawler = $client->request('GET', '/en/admin/rehearsal');
-        self::assertEmailCount(0, null, 'announced once');
+        self::assertCount(0, self::mails(), 'announced once');
         $client->submit($crawler->filter('#change-contact-form')->selectButton('Reject')->form(['comment' => 'Not yet.']));
-        self::assertEmailCount(1);
-        self::assertEmailHeaderSame(self::getMailerMessage(), 'Subject', '[Rehearsal] Refusé : Shorter contact form');
-        self::assertEmailHtmlBodyContains(self::getMailerMessage(), 'Not yet.');
+        self::assertCount(1, self::mails());
+        self::assertEmailHeaderSame(self::mails()[0], 'Subject', '[Rehearsal] Refusé : Shorter contact form');
+        self::assertEmailHtmlBodyContains(self::mails()[0], 'Not yet.');
     }
 
     public function testNoEmailByDefault(): void
