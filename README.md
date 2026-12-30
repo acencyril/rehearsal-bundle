@@ -263,6 +263,10 @@ right from the console.
 vendor/bin/phpunit
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT
