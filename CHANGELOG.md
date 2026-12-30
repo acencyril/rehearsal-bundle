@@ -6,6 +6,9 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `rehearsal:status --fail-if-pending`: exit 1 while a change is pending or rejected; an empty list also fails.
+
 ### Changed
 - `CONTRIBUTING.md`: how to set up, run the tests, try the bundle in an
   application, and what a pull request needs; linked from the README.

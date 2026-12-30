@@ -26,7 +26,8 @@ final class StatusCommand extends Command
 
     protected function configure(): void
     {
-        $this->addOption('json', null, InputOption::VALUE_NONE, 'as JSON');
+        $this->addOption('json', null, InputOption::VALUE_NONE, 'as JSON')
+            ->addOption('fail-if-pending', null, InputOption::VALUE_NONE, 'exit with 1 while a change is pending or rejected (an empty list also fails)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -46,13 +47,24 @@ final class StatusCommand extends Command
                 'history' => array_map(static fn (Decision $d) => $d->toArray(), $board['history']),
             ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE));
 
-            return Command::SUCCESS;
+            return $this->exitCode($input, $board);
         }
         $output->writeln(sprintf('%s: %d pending, %d validated, %d rejected (validation: %s)', '' !== $board['set']->title ? $board['set']->title : 'Rehearsal', $board['counts']['pending'], $board['counts']['validated'], $board['counts']['rejected'], $board['validation']));
         foreach ($board['items'] as $i) {
             $output->writeln(sprintf('  %-9s %s%s%s', $i['state'], $i['change']->id, '' !== $i['change']->revision ? '@'.$i['change']->revision : '', '' !== ($i['decision']?->comment ?? '') ? ': '.$i['decision']->comment : ''));
         }
 
-        return Command::SUCCESS;
+        return $this->exitCode($input, $board);
+    }
+
+    private function exitCode(InputInterface $input, array $board): int
+    {
+        if (!$input->getOption('fail-if-pending')) {
+            return Command::SUCCESS;
+        }
+
+        return [] !== $board['items'] && $board['counts']['validated'] === \count($board['items'])
+            ? Command::SUCCESS
+            : Command::FAILURE;
     }
 }
