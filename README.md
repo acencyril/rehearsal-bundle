@@ -255,13 +255,17 @@ right from the console.
 | Command | |
 |---|---|
 | `rehearsal:sync` | notices new changes (recap email, `ChangesProposed`) and auto-validates in `auto` mode; run it after a deploy or from cron |
-| `rehearsal:status` | where each change stands; `--json` for CI (`counts`, `all_validated`, each change with its decision) |
+| `rehearsal:status` | where each change stands; `--json` for CI (`counts`, `all_validated`, each change with its decision); `--fail-if-pending` exits 1 while a change is pending or rejected (empty list too) |
 
 ## Tests
 
 ```bash
 vendor/bin/phpunit
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

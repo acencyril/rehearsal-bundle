@@ -6,7 +6,12 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `rehearsal:status --fail-if-pending`: exit 1 while a change is pending or rejected; an empty list also fails.
+
 ### Changed
+- `CONTRIBUTING.md`: how to set up, run the tests, try the bundle in an
+  application, and what a pull request needs; linked from the README.
 - `SECURITY.md`: vulnerabilities are reported privately through GitHub (Security → Report
   a vulnerability), with the answer and fix times, what is in scope, the PHP and Symfony
   lines and the versioning policy.

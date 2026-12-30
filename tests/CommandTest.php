@@ -42,4 +42,13 @@ final class CommandTest extends WebTestCase
         self::assertTrue($data['changes'][0]['decision']['auto']);
         self::assertSame('passed', $data['changes'][0]['tests']['status']);
     }
+
+    public function testStatusFailIfPending(): void
+    {
+        self::command('rehearsal:sync', ['validation' => 'auto'])->execute([]);
+        $tester = self::command('rehearsal:status', ['validation' => 'auto']);
+        self::assertSame(0, $tester->execute([]));
+        self::assertSame(1, $tester->execute(['--fail-if-pending' => true]));
+        self::assertSame(1, $tester->execute(['--json' => true, '--fail-if-pending' => true]));
+    }
 }
