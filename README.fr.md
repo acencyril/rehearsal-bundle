@@ -138,6 +138,8 @@ rehearsal:
 
 ## Essayer une branche dans une copie
 
+*À partir de la version 0.3.*
+
 ```bash
 composer require symfony/browser-kit symfony/dom-crawler
 php bin/console rehearsal:try upgrade/2026-12

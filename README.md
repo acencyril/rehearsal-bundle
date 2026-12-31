@@ -132,6 +132,8 @@ rehearsal:
 
 ## Trying a branch in a copy
 
+*From version 0.3.*
+
 ```bash
 composer require symfony/browser-kit symfony/dom-crawler
 php bin/console rehearsal:try upgrade/2026-12
