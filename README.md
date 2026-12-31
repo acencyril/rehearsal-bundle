@@ -11,6 +11,10 @@ Rehearsal itself only records the decision.
 It is meant for a copy of the site built from a branch (a staging or sandbox
 instance): you open its admin, try the change for real, and decide there.
 
+No staging copy, or no tests? `rehearsal:try` makes the copy, and a robot compares the
+site before and after: pages, sign-in, forms. See
+[Trying a branch in a copy](#trying-a-branch-in-a-copy).
+
 *Documentation française : [README.fr.md](README.fr.md)*
 
 ```bash
@@ -129,6 +133,7 @@ rehearsal:
 - `auto`: a pending change is validated as soon as its tests passed (`by: "auto"`,
   `auto: true`). A change without passing tests (failed, not run, none) still waits for
   someone. Set it per site: `auto` where the tests are trusted, `manual` elsewhere.
+  `rehearsal:try --change=ID` gives such a result to an application without tests.
 
 ## Trying a branch in a copy
 

@@ -13,6 +13,10 @@ Il est fait pour une copie du site construite depuis une branche (une préproduc
 un bac à sable) : vous ouvrez son admin, essayez le changement pour de vrai, et
 décidez là.
 
+Pas de préproduction, ou pas de tests ? `rehearsal:try` fabrique la copie, et un robot
+compare le site avant et après : pages, connexion, formulaires. Voir
+[Essayer une branche dans une copie](#essayer-une-branche-dans-une-copie).
+
 *English documentation: [README.md](README.md)*
 
 ```bash
@@ -135,6 +139,7 @@ rehearsal:
   (`by: "auto"`, `auto: true`). Un changement sans tests réussis (en échec, pas lancés,
   absents) attend toujours quelqu'un. À régler site par site : `auto` là où les tests
   font foi, `manual` ailleurs.
+  `rehearsal:try --change=ID` donne ce résultat à une application sans tests.
 
 ## Essayer une branche dans une copie
 
