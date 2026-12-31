@@ -35,6 +35,8 @@ final class Robot
     private string $password = '';
     /** @var array<string, true> */
     private array $said = [];
+    /** @var array<string, true> forms already accepted: sent again, they would meet the limits on repeated tries */
+    private array $accepted = [];
     /** @var array<string, true> */
     private array $done = [];
     /** @var array<string, int> */
@@ -128,6 +130,9 @@ final class Robot
         // what destroys comes last: the rest needs what it would remove
         uasort($forms, static fn (array $x, array $y) => preg_match(self::DESTROY, $x[2]) <=> preg_match(self::DESTROY, $y[2]));
         foreach ($forms as [$path, $signature, $label]) {
+            if (isset($this->accepted[$signature])) {
+                continue;
+            }
             $a = $this->submit($this->before, $path, $signature);
             $b = $this->submit($this->after, $path, $signature);
             if (\is_string($a)) {
@@ -152,8 +157,13 @@ final class Robot
                 // the page it leads to shows what was saved
                 $this->same('the page after '.$where, $this->look($this->before, 'GET', $a['to']), $this->look($this->after, 'GET', (string) $b['to']), $a['to'], (string) $b['to']);
             }
-            if ($a['refused']) {
-                $this->untried[] = $where.': the application refused what the robot typed, before and after ('.$a['refusal'].'). Give it good values with --fill=field=value';
+            if (!$a['refused']) {
+                $this->accepted[$signature] = true;
+                unset($this->untried[$signature]);
+            } elseif (429 === $a['status']) {
+                $this->untried[$signature] = $where.': the application limits how often it is sent (429)';
+            } else {
+                $this->untried[$signature] = $where.': the application refused what the robot typed, before and after ('.$a['refusal'].'). Give it good values with --fill=field=value';
             }
         }
     }
@@ -291,8 +301,8 @@ final class Robot
         $page['title'] = $crawler->filterXPath('//title')->count() ? trim($crawler->filterXPath('//title')->first()->text('')) : '';
         $page['heading'] = implode(' | ', $crawler->filterXPath('//h1')->each(static fn (Crawler $n) => $n->text('')));
 foreach ($crawler->filterXPath('//body//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::template) and not(ancestor::pre)]')->extract(['_text']) as $line) {
-            // hours move between two visits, and each copy has its own address
-            $line = trim((string) preg_replace(['/\s+/u', '/\b\d{1,2}:\d{2}(:\d{2})?( ?[AP]M)?\b/iu', '/127\.0\.0\.1:\d+/', '/rehearsal-[a-f0-9]{12}/', '/\b\d+ (s|sec|min|second|seconde|minute)s?\b/iu'], [' ', '#', '#', '#', '#'], $line));
+            // hours move between two visits, each copy has its own address, and a random code is never twice the same
+            $line = trim((string) preg_replace(['/\s+/u', '/\b\d{1,2}:\d{2}(:\d{2})?( ?[AP]M)?\b/iu', '/127\.0\.0\.1:\d+/', '/rehearsal-[a-f0-9]{12}/', '/\b(?=[a-f-]*\d)[a-f0-9][a-f0-9-]{15,}\b/i', '/\b\d+ (s|sec|min|second|seconde|minute)s?\b/iu'], [' ', '#', '#', '#', '#', '#'], $line));
             if ('' !== $line) {
                 $page['text'][] = $line;
             }

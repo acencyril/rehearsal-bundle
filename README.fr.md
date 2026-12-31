@@ -190,7 +190,8 @@ Elle ne doit pas toucher au site. En cas de doute, elle s'arrête :
 
 Il compare ce que disent les pages et ce que répondent les formulaires. Il n'exécute pas le JavaScript, n'envoie pas de
 fichier, et ne voit pas un mail qui ne part plus ou une tâche programmée cassée. Les pages qui ne diffèrent que par leurs
-données (`/blog/3`, `/blog/4`) sont ouvertes trois fois au plus.
+données (`/blog/3`, `/blog/4`) sont ouvertes trois fois au plus. Une page qui liste les dernières visites n'est jamais deux
+fois la même : laissez-la avec `--ignore`. Dans le doute, il le dit et une personne décide.
 
 ## Brancher la décision
 

@@ -187,7 +187,8 @@ It must not touch the site, so when in doubt it stops:
 
 It compares what the pages say and what the forms answer. It runs no JavaScript, sends no file, and does not see a
 mail that is no longer sent or a scheduled command that broke. Pages that differ only by their data (`/blog/3`,
-`/blog/4`) are opened three times at most.
+`/blog/4`) are opened three times at most. A page that lists the latest visits is never the same twice: leave it out with
+`--ignore`. When it doubts, it says so and a person decides.
 
 ## Hooking the decision
 

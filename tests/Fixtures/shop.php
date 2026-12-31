@@ -18,7 +18,7 @@ match (true) {
     '/contact' === $path && $post => 'strict' === $broken || '' === $_POST['email'] ? http_response_code(422) && $page('Contact', '') : $go('/'),
     '/contact' === $path => $page('Contact', '<form method="post" name="contact"><input type="email" name="email"><textarea name="text"></textarea><button>Send</button></form>'),
     !isset($_SESSION['in']) => $go('/login'),
-    '/orders' === $path && $post => ('silent' === $broken || file_put_contents($file, $_POST['what']."\n", \FILE_APPEND)) && $go('/orders'),
+    '/orders' === $path && $post => ('silent' === $broken || file_put_contents($file, $_POST['what'].' '.bin2hex(random_bytes(10))."\n", \FILE_APPEND)) && $go('/orders'),
     '/orders' === $path => 'crash' === $broken ? throw new RuntimeException('no orders') : $page('Orders', '<p>Total: '.('sum' === $broken ? 102 : 120).' €</p><pre>'.uniqid().'</pre><ul><li>'.htmlspecialchars((string) @file_get_contents($file)).'</li></ul><form method="post"><input name="what" required><button>Order</button></form>'),
     default => http_response_code(404),
 };
