@@ -35,6 +35,8 @@
         "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0"
     },
     "suggest": {
+        "symfony/browser-kit": "for rehearsal:try, which tries a branch in a copy",
+        "symfony/dom-crawler": "for rehearsal:try",
         "symfony/mailer": "for the recap emails (rehearsal.mailer)",
         "acencyril/uplift-bundle": "proposes dependency upgrades as Rehearsal changes (uplift:apply --rehearsal)"
     },

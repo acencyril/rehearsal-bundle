@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Acencyril\RehearsalBundle\Command\StatusCommand;
 use Acencyril\RehearsalBundle\Command\SyncCommand;
+use Acencyril\RehearsalBundle\Command\TryCommand;
 use Acencyril\RehearsalBundle\Controller\RehearsalController;
 use Acencyril\RehearsalBundle\Mail\Notifier;
 use Acencyril\RehearsalBundle\Rehearsal;
@@ -51,4 +52,12 @@ return static function (ContainerConfigurator $c): void {
 
     $services->set(SyncCommand::class)->args([service(Rehearsal::class)])->tag('console.command', ['command' => 'rehearsal:sync']);
     $services->set(StatusCommand::class)->args([service(Rehearsal::class)])->tag('console.command', ['command' => 'rehearsal:status']);
+    $services->set(TryCommand::class)->args([
+        service(Rehearsal::class),
+        service(ChangesReader::class),
+        '%kernel.project_dir%',
+        '%kernel.environment%',
+        '%kernel.debug%',
+        service('doctrine')->nullOnInvalid(),
+    ])->tag('console.command', ['command' => 'rehearsal:try']);
 };

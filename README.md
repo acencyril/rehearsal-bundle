@@ -130,6 +130,65 @@ rehearsal:
   `auto: true`). A change without passing tests (failed, not run, none) still waits for
   someone. Set it per site: `auto` where the tests are trusted, `manual` elsewhere.
 
+## Trying a branch in a copy
+
+```bash
+composer require symfony/browser-kit symfony/dom-crawler
+php bin/console rehearsal:try upgrade/2026-12
+```
+
+`rehearsal:try` makes two copies of the application, one at the current commit and one at the branch, each with a
+copy of the database. A robot does the same thing in both: it opens the pages, signs in, fills the forms and sends
+them. Then it says what is not the same.
+
+```
+ not the same form "comment" on /en/blog/posts/… answered 303, now 500: RuntimeException: "…" at BlogController.php line 123
+ not the same the page after form "comment" on … does not say the same: before "6 comments", now "5 comments"
+62 pages and 6 forms tried before and after, signed in too: 2 not the same as before.
+```
+
+The version before is the model, so **the application needs no test of its own**. There is no AI in it, and nothing to
+write.
+
+| Option | |
+|---|---|
+| `--login=/login --user=test` | signs in too; the password is read from `REHEARSAL_PASSWORD` |
+| `--visit` | leaves the copy open for two hours, to click in it yourself (through an SSH tunnel, with a key) |
+| `--change=ID` | writes the result on this change of the changes file, next to your own tests |
+| `--page=/x`, `--ignore=/x`, `--max-pages=80` | what to open, what to leave out |
+| `--fill=field=value` | a value the robot cannot guess |
+| `--from=v1.2` | the version to compare with (default: `HEAD`) |
+| `--prepare="npm ci && npm run build"` | what the copy needs before it opens |
+| `--set=NAME=VALUE`, `--allow=NAME` | an environment variable of the copies; a service they may share with the site |
+
+Exit code: `0` nothing changed, `1` something changed, `2` no difference seen but not everything could be tried,
+`3` no copy could be made.
+
+### Letting it decide
+
+With `validation: auto` and `--change=ID`, a change is validated without a click when **nothing** changed, **everything**
+the robot met could be tried, and your own tests, if you have some, did not fail. Anything else waits for a person. A
+sign-in page without `--login` counts as not tried.
+
+### What the copy cannot do
+
+It must not touch the site, so when in doubt it stops:
+
+- its databases are new ones (`rehearsal_…`), made on the same server and dropped at the end. The account must be
+  allowed to create one, and `mysqldump` or `pg_dump` must be installed. SQLite, MySQL, MariaDB and PostgreSQL;
+- before anything is opened, the copy is asked which databases it would use. If one is the site's, nothing is tried;
+- it sends no mail, and PHP cannot reach another service. A Redis, an AMQP or anything else set in the environment stops
+  the command until you say what to do with it. A server written in the configuration instead of the environment is not
+  seen: check yours before the first run;
+- the browser of a person who visits cannot send a form elsewhere. Never type a real card number all the same;
+- the code must be in Git, with the branch fetched. Run it in a working copy, not in the folder the site is served from.
+
+### What it does not see
+
+It compares what the pages say and what the forms answer. It runs no JavaScript, sends no file, and does not see a
+mail that is no longer sent or a scheduled command that broke. Pages that differ only by their data (`/blog/3`,
+`/blog/4`) are opened three times at most.
+
 ## Hooking the decision
 
 ```php
@@ -255,6 +314,7 @@ right from the console.
 | Command | |
 |---|---|
 | `rehearsal:sync` | notices new changes (recap email, `ChangesProposed`) and auto-validates in `auto` mode; run it after a deploy or from cron |
+| `rehearsal:try` | tries a branch in a copy, before and after (see "Trying a branch in a copy") |
 | `rehearsal:status` | where each change stands; `--json` for CI (`counts`, `all_validated`, each change with its decision) |
 
 ## Tests

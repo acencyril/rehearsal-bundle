@@ -136,6 +136,62 @@ rehearsal:
   absents) attend toujours quelqu'un. À régler site par site : `auto` là où les tests
   font foi, `manual` ailleurs.
 
+## Essayer une branche dans une copie
+
+```bash
+composer require symfony/browser-kit symfony/dom-crawler
+php bin/console rehearsal:try upgrade/2026-12
+```
+
+`rehearsal:try` fabrique deux copies de l'application, une dans sa version actuelle et une dans celle de la branche,
+chacune avec une copie de la base. Un robot fait la même chose dans les deux : il ouvre les pages, se connecte, remplit
+les formulaires et les envoie. Puis il dit ce qui n'est plus pareil.
+
+La version d'avant sert de modèle, donc **l'application n'a pas besoin d'avoir des tests**. Il n'y a pas d'IA dedans, et
+rien à écrire.
+
+| Option | |
+|---|---|
+| `--login=/login --user=test` | se connecte aussi ; le mot de passe est lu dans `REHEARSAL_PASSWORD` |
+| `--visit` | laisse la copie ouverte deux heures, pour y cliquer vous-même (par un tunnel SSH, avec une clé) |
+| `--change=ID` | écrit le résultat sur ce changement, à côté de vos propres tests |
+| `--page=/x`, `--ignore=/x`, `--max-pages=80` | ce qu'il faut ouvrir, ce qu'il faut laisser |
+| `--fill=champ=valeur` | une valeur que le robot ne peut pas deviner |
+| `--from=v1.2` | la version à laquelle comparer (par défaut : `HEAD`) |
+| `--prepare="npm ci && npm run build"` | ce qu'il faut à la copie avant de s'ouvrir |
+| `--set=NOM=VALEUR`, `--allow=NOM` | une variable d'environnement des copies ; un service qu'elles peuvent partager avec le site |
+
+Code de sortie : `0` rien n'a changé, `1` quelque chose a changé, `2` aucune différence vue mais tout n'a pas pu être
+essayé, `3` pas de copie possible.
+
+### Le laisser décider
+
+Avec `validation: auto` et `--change=ID`, un changement est validé sans clic quand **rien** n'a changé, que **tout** ce que
+le robot a rencontré a pu être essayé, et que vos propres tests, si vous en avez, n'ont pas échoué. Le reste attend une
+personne. Une page de connexion sans `--login` compte comme non essayée.
+
+### Ce que la copie ne peut pas faire
+
+Elle ne doit pas toucher au site. En cas de doute, elle s'arrête :
+
+- ses bases sont nouvelles (`rehearsal_…`), créées sur le même serveur et supprimées à la fin. Le compte doit avoir le
+  droit d'en créer, et `mysqldump` ou `pg_dump` doit être installé. SQLite, MySQL, MariaDB et PostgreSQL ;
+- avant d'ouvrir quoi que ce soit, on demande à la copie quelles bases elle utiliserait. Si c'est celle du site, rien
+  n'est essayé ;
+- elle n'envoie pas de mail, et PHP ne peut joindre aucun autre service. Un Redis, un AMQP ou autre chose réglé dans
+  l'environnement arrête la commande tant que vous ne dites pas quoi en faire. Un serveur écrit dans la configuration au
+  lieu de l'environnement n'est pas vu : regardez la vôtre avant le premier essai ;
+- le navigateur de la personne qui visite ne peut pas envoyer un formulaire ailleurs. N'y tapez quand même jamais une
+  vraie carte bancaire ;
+- le code doit être dans Git, avec la branche récupérée. Lancez-la dans une copie de travail, pas dans le dossier servi
+  aux visiteurs.
+
+### Ce qu'il ne voit pas
+
+Il compare ce que disent les pages et ce que répondent les formulaires. Il n'exécute pas le JavaScript, n'envoie pas de
+fichier, et ne voit pas un mail qui ne part plus ou une tâche programmée cassée. Les pages qui ne diffèrent que par leurs
+données (`/blog/3`, `/blog/4`) sont ouvertes trois fois au plus.
+
 ## Brancher la décision
 
 ```php
@@ -263,6 +319,7 @@ décision, avec un lien vers la section. Réglez `default_uri`
 | Commande | |
 |---|---|
 | `rehearsal:sync` | repère les nouveaux changements (e-mail, `ChangesProposed`) et valide en mode `auto` ; à lancer après un déploiement ou par cron |
+| `rehearsal:try` | essaie une branche dans une copie, avant et après (voir « Essayer une branche dans une copie ») |
 | `rehearsal:status` | où en est chaque changement ; `--json` pour la CI (`counts`, `all_validated`, chaque changement avec sa décision) |
 
 ## Tests

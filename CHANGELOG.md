@@ -6,6 +6,12 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **`rehearsal:try <branch>`**: two copies of the application, before and after, each with its own database, that send no
+  mail and reach no other service. A robot opens the pages, signs in and sends the forms in both, and says what is not the
+  same. `--visit` leaves the copy open for a person; `--change=ID` writes the result on a change, so that `validation: auto`
+  also works for an application without tests. Needs `symfony/browser-kit` and `symfony/dom-crawler`.
+
 ### Changed
 - `CONTRIBUTING.md`: how to set up, run the tests, try the bundle in an
   application, and what a pull request needs; linked from the README.
